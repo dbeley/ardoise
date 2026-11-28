@@ -148,9 +148,10 @@ The ring keeps the last nine entries: `p` uses the most recent, `"3p` the third.
 
 ## Selecting
 
-`v` starts a selection at the cursor, character by character; `V` takes whole lines.
-Every motion extends it (`h l w b e 0 $ j k ↑ ↓ } { gg G`, counts included: `2w`, `3j`),
-and the markdown of the selected lines shows while the selection is live.
+`v` starts a selection at the cursor, character by character; `V` takes whole lines and
+highlights the line at once. Every motion extends it (`h l w b e 0 $ j k ↑ ↓ } { gg G`,
+counts included: `2w`, `3j`), and the markdown of the selected lines shows while the
+selection is live.
 
 | gesture | effect |
 |---|---|

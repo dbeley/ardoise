@@ -57,6 +57,25 @@ export function setFind(view, ranges) {
 }
 
 /**
+ * `V`: the selection is line-wise. The flag is a state field, so the
+ * decorations that paint the whole lines recompute with the selection.
+ */
+export const setVisualLine = StateEffect.define()
+const visualLine = StateField.define({
+  create: () => false,
+  update(value, transaction) {
+    for (const effect of transaction.effects) {
+      if (effect.is(setVisualLine)) return effect.value
+    }
+    return value
+  },
+})
+
+export function markVisualLine(view, value) {
+  view.dispatch({ effects: setVisualLine.of(value) })
+}
+
+/**
  * A click on a link opens it.
  *
  * The document is read-only outside insert mode and the stage is then a
@@ -112,15 +131,32 @@ class TableWidget extends WidgetType {
 }
 
 function decorations() {
-  return EditorView.decorations.compute(['doc', 'selection', pendingAt], (state) => {
+  return EditorView.decorations.compute(['doc', 'selection', pendingAt, visualLine], (state) => {
     const selections = state.selection.ranges.map((range) => ({ from: range.from, to: range.to }))
     const { lines, marks, replaces } = buildDecorations(state.doc.toString(), selections)
     const pending = state.field(pendingAt, false)
+    const linewise = state.field(visualLine, false)
     const ranges = []
     // A block widget covers whole lines: no line decoration may sit inside it.
     const blocks = replaces.filter((replace) => replace.block)
     const inBlock = (position) =>
       blocks.some((block) => position >= block.from && position <= block.to)
+
+    // `V`: paint the whole lines, not only the characters the selection
+    // covers. The range matches `visualRange`: a head on a line start takes
+    // that line in.
+    if (linewise) {
+      const { from, to } = state.selection.main
+      if (from !== to) {
+        const first = state.doc.lineAt(from).number
+        const last = state.doc.lineAt(to).number
+        for (let number = first; number <= last; number += 1) {
+          const start = state.doc.line(number).from
+          if (inBlock(start)) continue
+          ranges.push(Decoration.line({ class: 'cm-visual-line' }).range(start))
+        }
+      }
+    }
 
     if (Number.isFinite(pending) && pending < state.doc.length) {
       for (let line = state.doc.lineAt(pending).number; line <= state.doc.lines; line += 1) {
@@ -259,6 +295,7 @@ export function createState(doc, { readonly = true, onChange, onCursor, onLink }
       EditorView.lineWrapping,
       readOnly.of(EditorState.readOnly.of(readonly)),
       pendingAt,
+      visualLine,
       decorations(),
       linkClicks(onLink),
       findField,

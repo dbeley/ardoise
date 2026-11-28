@@ -4,7 +4,7 @@
   import { normalizeKey, isCountDigit } from './lib/keys.js'
   import { move, operatorRange, clamp, listIndent } from './lib/motions.js'
   import { lineStarts, lineAt } from './lib/livepreview.js'
-  import { setDocument, setReadOnly, setPending, setFind } from './lib/editor.js'
+  import { setDocument, setReadOnly, setPending, setFind, markVisualLine } from './lib/editor.js'
   import { undo as editorUndo } from '@codemirror/commands'
   import { storage, download } from './lib/storage.js'
   import { imageMarkdown, imageInsertion } from './lib/images.js'
@@ -247,7 +247,29 @@
     const at = head()
     setMode('visual')
     visualLine = linewise
-    view.dispatch({ selection: { anchor: at, head: at } })
+    // `V` shows a whole line at once, as Vim does; `v` starts on the
+    // character under the cursor and grows from there.
+    view.dispatch({
+      selection: linewise
+        ? { anchor: lineStart(), head: lineEnd() }
+        : { anchor: at, head: at },
+    })
+    view.focus()
+  }
+
+  /** `V` from `v` (or the reverse): grow the selection to whole lines. */
+  function selectWholeLines() {
+    if (!view) return
+    const { anchor, head: end } = view.state.selection.main
+    const starts = lineStarts(text())
+    const forward = end >= anchor
+    const first = lineAt(starts, Math.min(anchor, end))
+    const last = lineAt(starts, Math.max(anchor, end))
+    const from = starts[first]
+    const to = last + 1 < starts.length ? starts[last + 1] - 1 : text().length
+    view.dispatch({
+      selection: forward ? { anchor: from, head: to } : { anchor: to, head: from },
+    })
     view.focus()
   }
 
@@ -267,11 +289,14 @@
       linewise: visualLine,
       blocks: docBlocks,
     })
-    if (range.keptTo <= range.keptFrom) {
+    if (range.to <= range.from) {
       stopVisual()
       return
     }
-    remember(value.slice(range.keptFrom, range.keptTo), range.linewise)
+    // A whole blank line keeps nothing in the register, but `V` `d` on it
+    // must still remove the line.
+    const kept = value.slice(range.keptFrom, range.keptTo)
+    if (kept) remember(kept, range.linewise)
     if (op === 'y') {
       stopVisual(range.from)
       return
@@ -424,6 +449,12 @@
     if (!view) return
     setReadOnly(view, mode !== 'insert')
     if (mode === 'insert') view.focus()
+  })
+
+  /* `V` paints whole lines: the editor needs to know the selection is line-wise. */
+  $effect(() => {
+    if (!view) return
+    markVisualLine(view, mode === 'visual' && visualLine)
   })
 
   /* Dimming is recomputed by syncPending on every cursor move. */
@@ -1316,6 +1347,7 @@
         stopVisual()
       } else if (key === 'V') {
         visualLine = true
+        selectWholeLines()
       } else if (key === 'v') {
         if (visualLine) visualLine = false
         else stopVisual()

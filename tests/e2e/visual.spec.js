@@ -24,6 +24,20 @@ test('v selects characters and d deletes them', async ({ page }) => {
   await expect(content(page)).toContainText('pha beta gamma')
 })
 
+test('V paints whole lines, and j takes the next one', async ({ page }) => {
+  await openDeck(page, deck)
+  await page.keyboard.press('}') // alpha beta gamma
+  await page.keyboard.press('}') // one
+  await page.keyboard.press('V')
+  await expect(page.locator('.cm-visual-line')).toHaveCount(1)
+
+  await page.keyboard.press('j')
+  await expect(page.locator('.cm-visual-line')).toHaveCount(2)
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.cm-visual-line')).toHaveCount(0)
+})
+
 test('V takes whole lines, newline included', async ({ page }) => {
   await openDeck(page, deck)
   await page.keyboard.press('}') // alpha beta gamma

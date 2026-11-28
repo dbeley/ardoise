@@ -1232,6 +1232,15 @@ body.is-raw .block.is-cursor:not(.block--source)::before {
   background: color-mix(in srgb, var(--accent) 26%, transparent) !important;
 }
 
+/* A code block, an inline code span, a table or an image paints a background
+   of its own, and CodeMirror keeps the selection layer behind the content:
+   the selection was then simply invisible there. Raise it (it is translucent,
+   so the text stays readable) and let clicks through to the text. */
+.cm-selectionLayer {
+  z-index: 0 !important;
+  pointer-events: none;
+}
+
 /* search hits: every match, and the one the cursor landed on */
 .cm-find {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
@@ -1366,6 +1375,15 @@ body.is-raw .cm-selectionLayer {
   border-radius: 0 0 4px 4px;
   padding-bottom: 0.35em;
   color: var(--muted);
+}
+
+/* `V`: whole lines, drawn over whatever background the line already has
+   (a code block keeps its own tint). */
+.cm-content .cm-line.cm-visual-line {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--accent) 20%, transparent),
+    color-mix(in srgb, var(--accent) 20%, transparent)
+  );
 }
 
 .cm-box-line {
