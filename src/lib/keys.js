@@ -48,6 +48,7 @@ export const KEYMAP = [
       { keys: ['d', 'w'], label: 'delete (d + motion, d} to the end of the block)' },
       { keys: ['d', 'd'], label: 'delete the line under the cursor' },
       { keys: ['c', 'w'], label: 'change (c + motion)' },
+      { keys: ['C'], label: 'change the whole line' },
       { keys: ['enter'], label: 'open the link under the cursor' },
       { keys: ['u'], label: 'undo' },
       { keys: ['esc'], label: 'back to the cursor (normal mode)' },

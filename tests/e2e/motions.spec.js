@@ -66,6 +66,19 @@ test('d} deletes to the end of the block', async ({ page }) => {
   expect(text).toContain('After')
 })
 
+test('C changes the whole line and keeps typing', async ({ page }) => {
+  await openDeck(page, deck)
+  await page.keyboard.press('j') // hello world
+  await page.keyboard.press('C')
+  await page.keyboard.type('bonjour')
+
+  const text = await content(page).innerText()
+  expect(text).toContain('bonjour')
+  expect(text).not.toContain('hello')
+  // The line break stays: the next block is untouched.
+  expect(text).toContain('alpha')
+})
+
 test('j walks every line of a multi-line paragraph', async ({ page }) => {
   await openDeck(page, '# T\n\nalpha\nbeta\ngamma\n')
   await page.keyboard.press('j') // alpha

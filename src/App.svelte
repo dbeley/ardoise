@@ -1524,6 +1524,11 @@
         pendingOp = 'c'
         pendingCount = count
         return
+      // `C` is `cc`: change the whole line and keep typing on it.
+      case 'C':
+        event.preventDefault()
+        applyOperator('c', 'c', count)
+        return
       case 'u':
         event.preventDefault()
         undo()

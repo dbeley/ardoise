@@ -54,6 +54,7 @@ syntax-highlighted with its language while you edit it, exactly as it will print
 | `d` + motion | delete (`dw`, `de`, `d0`, `d$`, `d}` to the end of the block) |
 | `d` `d` | delete the line under the cursor |
 | `c` + motion | change (`cw`, `cc` for the line) |
+| `C` | change the whole line (`cc`) |
 | `u` | undo |
 | `esc` | back to normal mode |
 | `.` | black screen |
