@@ -406,6 +406,7 @@
         readonly: mode !== 'insert',
         onChange: handleDocChange,
         onCursor: handleCursor,
+        onLink: openUrl,
       })
       const raw = currentSlide.raw
       const lines = lineStarts(raw).length
@@ -580,18 +581,21 @@
     place(change.pos)
   }
 
-  /** `enter` on a link: open it in a new tab. */
+  /** Open a link in a new tab: `enter` on it, or a click on the stage. */
+  function openUrl(url) {
+    const target = normalizeUrl(url)
+    if (!target) {
+      showToast('only http(s) links open in a tab')
+      return
+    }
+    window.open(target, '_blank', 'noopener,noreferrer')
+  }
+
   function openLinkUnderCursor() {
     if (!view) return
     const start = lineStart()
     const link = linkAt(text().slice(start, lineEnd()), head() - start)
-    if (!link) return
-    const url = normalizeUrl(link.url)
-    if (!url) {
-      showToast('only http(s) links open in a tab')
-      return
-    }
-    window.open(url, '_blank', 'noopener,noreferrer')
+    if (link) openUrl(link.url)
   }
 
   /** Clear the `hlsearch` marks without touching the text. */
@@ -1569,7 +1573,12 @@
 
 <div class="stage" bind:this={stageEl}>
   <div class="slide-scroll" class:is-centered={slide?.layout === 'center'}>
-    <SlideEditor bind:view onChange={handleDocChange} onCursor={handleCursor} />
+    <SlideEditor
+      bind:view
+      onChange={handleDocChange}
+      onCursor={handleCursor}
+      onLink={openUrl}
+    />
   </div>
 </div>
 

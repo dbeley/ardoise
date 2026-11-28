@@ -10,6 +10,7 @@ import { EditorView, Decoration, WidgetType, ViewPlugin, drawSelection, keymap }
 import { history, defaultKeymap, historyKeymap } from '@codemirror/commands'
 import { buildDecorations } from './livepreview.js'
 import { renderMarkdown } from './render.js'
+import { linkAt } from './links.js'
 
 const readOnly = new Compartment()
 
@@ -53,6 +54,32 @@ const findField = StateField.define({
 
 export function setFind(view, ranges) {
   view.dispatch({ effects: setFindMatches.of(ranges) })
+}
+
+/**
+ * A click on a link opens it.
+ *
+ * The document is read-only outside insert mode and the stage is then a
+ * stage: a click can only mean "follow this". While typing, the click keeps
+ * placing the cursor (editing the label), so the link needs a modifier.
+ */
+function linkClicks(onLink) {
+  return EditorView.domEventHandlers({
+    mousedown(event, view) {
+      if (!onLink || event.button !== 0) return false
+      const target = event.target
+      if (!(target instanceof Element) || !target.closest('.cm-link')) return false
+      if (!view.state.readOnly && !(event.ctrlKey || event.metaKey)) return false
+      const position = view.posAtCoords({ x: event.clientX, y: event.clientY })
+      if (position === null || position === undefined) return false
+      const line = view.state.doc.lineAt(position)
+      const link = linkAt(line.text, position - line.from)
+      if (!link) return false
+      event.preventDefault()
+      onLink(link.url)
+      return true
+    },
+  })
 }
 
 /**
@@ -223,7 +250,7 @@ class ImageWidget extends WidgetType {
   }
 }
 
-export function createState(doc, { readonly = true, onChange, onCursor } = {}) {
+export function createState(doc, { readonly = true, onChange, onCursor, onLink } = {}) {
   return EditorState.create({
     doc,
     extensions: [
@@ -233,6 +260,7 @@ export function createState(doc, { readonly = true, onChange, onCursor } = {}) {
       readOnly.of(EditorState.readOnly.of(readonly)),
       pendingAt,
       decorations(),
+      linkClicks(onLink),
       findField,
       cursorFont,
       keymap.of([...defaultKeymap, ...historyKeymap]),

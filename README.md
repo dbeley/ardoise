@@ -132,7 +132,8 @@ shown when the image does not load).
 
 `:link` asks for a URL and a text (defaults to the URL) and inserts `[text](url)` at the
 cursor. With the cursor inside a link, `enter` opens it in a new tab (http and https
-only).
+only). A click on a link on the stage opens it too - while typing, `ctrl`/`cmd` + click,
+so a plain click can still put the cursor in the label.
 
 ## Search, yank, paste
 
