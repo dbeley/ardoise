@@ -25,7 +25,8 @@ Ardoise is modal, like Vim:
 
 Markdown stays the source. The syntax (`##`, `**`, `-`, links) is hidden outside the
 cursor's line and reappears when you edit it. Code, tables and diagrams stay visible as
-styled source: the cursor enters them like any other block.
+styled source: the cursor enters them like any other block, and a fenced block is
+syntax-highlighted with its language while you edit it, exactly as it will print.
 
 | key | gesture |
 |---|---|
