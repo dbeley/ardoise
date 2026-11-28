@@ -11,6 +11,7 @@
  */
 
 import { parseImageLine } from './images.js'
+import { highlightRangesCached } from './highlight.js'
 
 const FENCE = /^\s*(`{3,}|~{3,})/
 const HEADING = /^(#{1,6})\s+/
@@ -63,6 +64,48 @@ function overlaps(spans, from, to) {
 }
 
 /**
+ * The language of a fence's opening line: ````js title=…` keeps only `js`.
+ * The info string is markdown's, not ours: the first word is the language.
+ */
+function fenceLanguage(line, marker) {
+  return String(line ?? '')
+    .slice(marker.length)
+    .trim()
+    .split(/\s+/)[0]
+}
+
+/**
+ * Highlighted ranges for a whole fenced block, mapped back to the document.
+ *
+ * Highlighting runs on the block at once (a comment or a string can span
+ * lines), but a CodeMirror mark may not cross a line break: every range is
+ * cut at the line boundaries it covers.
+ */
+function codeMarks(text, fence) {
+  if (!fence.lines.length) return []
+  const first = fence.lines[0].start
+  const last = fence.lines[fence.lines.length - 1].end
+  const code = text.slice(first, last)
+  const ranges = highlightRangesCached(code, fence.lang)
+  if (!ranges.length) return []
+
+  const starts = lineStarts(code)
+  const marks = []
+  for (const range of ranges) {
+    const firstLine = lineAt(starts, range.from)
+    const lastLine = lineAt(starts, Math.max(range.from, range.to - 1))
+    for (let line = firstLine; line <= lastLine; line += 1) {
+      const start = starts[line]
+      const end = line + 1 < starts.length ? starts[line + 1] - 1 : code.length
+      const from = Math.max(range.from, start)
+      const to = Math.min(range.to, end)
+      if (to > from) marks.push({ from: first + from, to: first + to, className: range.className })
+    }
+  }
+  return marks
+}
+
+/**
  * @param {string} text slide markdown
  * @param {{from:number,to:number}[]} selections cursor offsets in the document
  * @returns {{lines: {line:number, className:string}[], marks: {from:number,to:number,className:string}[], replaces: {from:number,to:number}[]}}
@@ -96,19 +139,25 @@ export function buildDecorations(text, selections = []) {
       continue
     }
 
-    // Code blocks: never decorate the inside, only style the line.
+    // Code blocks: markdown is never parsed inside, but the code is
+    // highlighted with its language, exactly as the rendered slide is.
     const fenceMatch = line.match(FENCE)
     if (fenceMatch) {
       if (!fence) {
-        fence = fenceMatch[1][0]
+        fence = {
+          lang: fenceLanguage(line, fenceMatch[0]),
+          lines: [],
+        }
         lines.push({ line: index, className: 'cm-fence cm-fence-open' })
         continue
       }
-      lines.push({ line: index, className: 'cm-fence cm-fence-close' })
+      marks.push(...codeMarks(text, fence))
       fence = null
+      lines.push({ line: index, className: 'cm-fence cm-fence-close' })
       continue
     }
     if (fence) {
+      fence.lines.push({ start, end })
       lines.push({ line: index, className: 'cm-fence' })
       continue
     }
@@ -260,6 +309,9 @@ export function buildDecorations(text, selections = []) {
     inline(/~~([^~]+)~~/g, 'cm-strike', 2)
     inline(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, 'cm-em', 1)
   }
+
+  // An unclosed fence still highlights: the slide is being typed.
+  if (fence) marks.push(...codeMarks(text, fence))
 
   marks.sort((a, b) => a.from - b.from || a.to - b.to)
   return { lines, marks, replaces }

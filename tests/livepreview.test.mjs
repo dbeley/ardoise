@@ -99,10 +99,30 @@ test('a nested bullet keeps its indent for the line decoration', () => {
 /* ---------------- blocks ---------------- */
 
 const fence = '```nix\n{ a = "**not bold**"; }\n```'
-test('inside a code block is not styled as markdown', () => {
+test('inside a code block markdown is not parsed, the code is highlighted', () => {
   const result = buildDecorations(fence, [{ from: 0, to: 0 }])
-  assert.equal(result.marks.length, 0)
   assert.equal(result.lines.filter((l) => l.className.startsWith('cm-fence')).length, 3)
+  // No markdown styling: `**not bold**` stays a string, and the fence itself
+  // is not a comment or a heading.
+  assert.ok(!result.marks.some((mark) => mark.className.startsWith('cm-')))
+  assert.ok(result.marks.some((mark) => mark.className.includes('hljs-string')))
+  assert.ok(result.marks.some((mark) => mark.className.includes('hljs-attr')))
+})
+test('a code mark never crosses a line break', () => {
+  const text = '```js\n/* one\n * two */\n```'
+  const result = buildDecorations(text, [{ from: 0, to: 0 }])
+  assert.ok(result.marks.length > 0)
+  for (const mark of result.marks) {
+    assert.ok(!text.slice(mark.from, mark.to).includes('\n'), 'mark spans a newline')
+  }
+})
+test('a fence without a language stays plain', () => {
+  const result = buildDecorations('```\nplain **text**\n```', [{ from: 0, to: 0 }])
+  assert.equal(result.marks.length, 0)
+})
+test('an unclosed fence is highlighted too', () => {
+  const result = buildDecorations('```js\nconst a = 1', [{ from: 0, to: 0 }])
+  assert.ok(result.marks.some((mark) => mark.className.includes('hljs-keyword')))
 })
 test('a comment is flagged as such', () => {
   const text = '<!-- note: to say -->'

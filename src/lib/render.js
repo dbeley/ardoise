@@ -8,53 +8,8 @@
  *  - liens externes en target=_blank
  */
 import MarkdownIt from 'markdown-it'
-import hljs from 'highlight.js/lib/core'
+import { highlightHtml, knownLanguage } from './highlight.js'
 import { parseImageAlt } from './images.js'
-
-import javascript from 'highlight.js/lib/languages/javascript'
-import typescript from 'highlight.js/lib/languages/typescript'
-import bash from 'highlight.js/lib/languages/bash'
-import shell from 'highlight.js/lib/languages/shell'
-import nix from 'highlight.js/lib/languages/nix'
-import rust from 'highlight.js/lib/languages/rust'
-import python from 'highlight.js/lib/languages/python'
-import json from 'highlight.js/lib/languages/json'
-import yaml from 'highlight.js/lib/languages/yaml'
-import css from 'highlight.js/lib/languages/css'
-import xml from 'highlight.js/lib/languages/xml'
-import go from 'highlight.js/lib/languages/go'
-import c from 'highlight.js/lib/languages/c'
-import markdown from 'highlight.js/lib/languages/markdown'
-import diff from 'highlight.js/lib/languages/diff'
-import ini from 'highlight.js/lib/languages/ini'
-
-for (const [name, lang] of Object.entries({
-  javascript,
-  typescript,
-  bash,
-  shell,
-  nix,
-  rust,
-  python,
-  json,
-  yaml,
-  css,
-  xml,
-  go,
-  c,
-  markdown,
-  diff,
-  ini,
-})) {
-  hljs.registerLanguage(name, lang)
-}
-hljs.registerAliases(['js', 'jsx'], { languageName: 'javascript' })
-hljs.registerAliases(['ts', 'tsx'], { languageName: 'typescript' })
-hljs.registerAliases(['sh', 'zsh', 'console'], { languageName: 'bash' })
-hljs.registerAliases(['html', 'svg', 'vue', 'svelte'], { languageName: 'xml' })
-hljs.registerAliases(['yml'], { languageName: 'yaml' })
-hljs.registerAliases(['md'], { languageName: 'markdown' })
-hljs.registerAliases(['toml'], { languageName: 'ini' })
 
 export const CONTAINERS = {
   key: { label: 'key point', icon: '◆' },
@@ -85,15 +40,9 @@ function buildMarkdown() {
       return `<pre class="diagram" data-lang="mermaid">${md.utils.escapeHtml(code)}</pre>`
     }
 
-    let highlighted
-    try {
-      highlighted =
-        lang && hljs.getLanguage(lang)
-          ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
-          : md.utils.escapeHtml(code)
-    } catch {
-      highlighted = md.utils.escapeHtml(code)
-    }
+    const highlighted = knownLanguage(lang)
+      ? highlightHtml(code, lang)
+      : md.utils.escapeHtml(code)
 
     const label = lang || 'text'
     return `<div class="code" data-lang="${label}"><pre><code class="hljs">${highlighted}</code></pre></div>`
