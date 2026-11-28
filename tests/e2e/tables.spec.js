@@ -23,7 +23,7 @@ test(':table 3x2 builds three columns and two rows', async ({ page }) => {
   await run(page, 'table 3x2')
   await page.keyboard.press('Escape')
 
-  await page.keyboard.press('o')
+  await run(page, 'overview')
   await expect(page.locator('.thumb table')).toHaveCount(1)
   await expect(page.locator('.thumb th')).toHaveCount(3)
   await expect(page.locator('.thumb tbody tr')).toHaveCount(2)

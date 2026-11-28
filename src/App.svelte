@@ -798,6 +798,26 @@
     setMode('insert')
   }
 
+  /**
+   * `o` / `O`: open a line below / above and type on it, as in Vim. Below, a
+   * list item keeps its marker, so the new line stays in the list.
+   */
+  function openLine(below = true) {
+    if (!view) return
+    const value = text()
+    const at = below ? lineEnd() : lineStart()
+    const line = value.slice(lineStart(), lineEnd())
+    const bullet = below ? line.match(/^\s*([-*+]|\d+\.)\s/) : null
+    const insert = bullet ? `\n${bullet[0]}` : '\n'
+    const cursor = below ? at + insert.length : at
+    view.dispatch({
+      changes: { from: at, insert },
+      selection: { anchor: cursor },
+      scrollIntoView: true,
+    })
+    setMode('insert')
+  }
+
   function insertNewline() {
     const value = text()
     const position = head()
@@ -1538,16 +1558,16 @@
         return
       case 'O':
         event.preventDefault()
-        newParagraph()
+        openLine(false)
         return
       case '.':
         event.preventDefault()
         mode = 'black'
         return
+      // The overview lives in the palette (`:overview`): `o` is for a line.
       case 'o':
         event.preventDefault()
-        overviewCursor = slideIndex
-        mode = 'overview'
+        openLine(true)
         return
       case '?':
         event.preventDefault()

@@ -18,6 +18,13 @@ export async function openDeck(page, deck) {
   await expect(page.locator('.cm-content')).toBeVisible()
 }
 
+/** Run a `:command` from the palette (the first match) and press enter. */
+export async function runCommand(page, command) {
+  await page.keyboard.press(':')
+  await page.keyboard.type(command)
+  await page.keyboard.press('Enter')
+}
+
 export const content = (page) => page.locator('.cm-content')
 
 export const footer = (page) => page.locator('.chrome')

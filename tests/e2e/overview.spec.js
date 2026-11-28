@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test'
-import { openDeck } from './helpers.js'
+import { openDeck, runCommand } from './helpers.js'
 
 const fontSize = (locator) =>
   locator.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
 
 test('a thumbnail shows the whole slide, shrunk to its box', async ({ page }) => {
   await openDeck(page, '# A title that is long\n\nbody text\n\n---\n\n# B\n')
-  await page.keyboard.press('o')
+  await runCommand(page, 'overview')
   await expect(page.locator('.overview-grid')).toBeVisible()
 
   const thumb = page.locator('.thumb').first()
@@ -28,6 +28,6 @@ test('a thumbnail shows the whole slide, shrunk to its box', async ({ page }) =>
 
 test('a thumbnail shows the caption under the image', async ({ page }) => {
   await openDeck(page, '# A\n\n![A cat](/favicon.svg)\n')
-  await page.keyboard.press('o')
+  await runCommand(page, 'overview')
   await expect(page.locator('.thumb figcaption')).toHaveText('A cat')
 })

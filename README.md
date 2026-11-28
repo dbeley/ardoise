@@ -44,7 +44,7 @@ syntax-highlighted with its language while you edit it, exactly as it will print
 | `gg` / `G` | first / last paragraph of the slide |
 | `3` `G` | go to slide 3 |
 | `i` `a` `A` `I` | insert: before, after, end of line, start of line |
-| `O` | new paragraph after the current block |
+| `o` / `O` | new line below / above (insert) |
 | `x` | delete a character |
 | `r` + char | replace a character (`3ra` replaces three) |
 | `y` + motion | yank (`yw`, `yy` for the line) |
@@ -57,7 +57,6 @@ syntax-highlighted with its language while you edit it, exactly as it will print
 | `u` | undo |
 | `esc` | back to normal mode |
 | `.` | black screen |
-| `o` | overview |
 | `f` | fullscreen |
 | `M` | speaker window |
 | `s` | download the deck |
@@ -183,6 +182,7 @@ through `BroadcastChannel`; no server, no account.
 | `:meta` | edit the metadata: title, author, theme |
 | `:tutor` | open the tutorial |
 | `:search` | search the deck (same as `/`) |
+| `:overview` | slide overview (thumbnails) |
 | `:paragraph` | new paragraph after the current block |
 | `:delete slide` | delete the current slide (same as `D`, asks first) |
 | `:image` | insert an image from a URL |

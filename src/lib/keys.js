@@ -38,7 +38,7 @@ export const KEYMAP = [
       { keys: ['i'], label: 'type into the text (insert)' },
       { keys: ['a', 'A'], label: 'type after / at end of line' },
       { keys: ['I'], label: 'type at start of line' },
-      { keys: ['O'], label: 'new paragraph after' },
+      { keys: ['o', 'O'], label: 'new line below / above' },
       { keys: ['x'], label: 'delete character' },
       { keys: ['r'], label: 'replace a character' },
       { keys: ['y', 'yy'], label: 'yank (y + motion, or the line)' },
@@ -67,7 +67,6 @@ export const KEYMAP = [
     group: 'Stage',
     items: [
       { keys: ['.'], label: 'black screen' },
-      { keys: ['o'], label: 'overview' },
       { keys: ['f'], label: 'fullscreen' },
       { keys: ['M'], label: 'speaker window' },
       { keys: ['s'], label: 'download the deck' },
