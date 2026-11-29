@@ -979,6 +979,31 @@ kbd {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+.thumb.is-dragging {
+  opacity: 0.4;
+}
+
+/* The thumb clips its content, so the insertion marker is drawn inside its
+   edge, in the gap's direction. */
+.thumb.is-drop-before::before,
+.thumb.is-drop-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  z-index: 3;
+}
+
+.thumb.is-drop-before::before {
+  left: 0;
+}
+
+.thumb.is-drop-after::after {
+  right: 0;
+}
+
 /* Top-right: a slide is left-aligned, so the number never covers the title. */
 .thumb-index {
   position: absolute;

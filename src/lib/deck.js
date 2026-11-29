@@ -491,6 +491,23 @@ export function removeSlide(source, slideIndex) {
   return `${prefix}${raws.join('\n\n---\n\n')}\n`
 }
 
+/**
+ * Move a slide to another position, separators included. The frontmatter stays
+ * put; `to` is the slide's final index, as in an array move.
+ */
+export function moveSlide(source, from, to) {
+  const { head, body } = splitHead(source)
+  const raws = splitSlides(body)
+  const last = raws.length - 1
+  if (from < 0 || from > last) return source
+  const target = Math.max(0, Math.min(Number(to) || 0, last))
+  if (target === from) return source
+  const [moved] = raws.splice(from, 1)
+  raws.splice(target, 0, moved)
+  const prefix = head ? `${head}\n` : ''
+  return `${prefix}${raws.join('\n\n---\n\n')}\n`
+}
+
 /** Insert a new block right after the given line. */
 export function insertBlockAfter(source, slideIndex, afterLine, text) {
   return rebuild(source, slideIndex, (lines) => {

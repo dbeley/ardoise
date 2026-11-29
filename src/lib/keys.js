@@ -65,6 +65,16 @@ export const KEYMAP = [
     ],
   },
   {
+    group: 'Overview',
+    items: [
+      { keys: ['t'], label: 'open the overview (thumbnails)' },
+      { keys: ['h', 'j', 'k', 'l'], label: 'move between slides' },
+      { keys: ['H', 'L'], label: 'move the slide left / right (or drag it)' },
+      { keys: ['enter'], label: 'go to the selected slide' },
+      { keys: ['esc'], label: 'close (t does too)' },
+    ],
+  },
+  {
     group: 'Stage',
     items: [
       { keys: ['.'], label: 'black screen' },

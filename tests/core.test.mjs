@@ -17,6 +17,7 @@ import {
   lineRange,
   lineDeleteRange,
   removeSlide,
+  moveSlide,
   applySlideRaw,
 } from '../src/lib/deck.js'
 import {
@@ -369,6 +370,24 @@ test('removing the last slide leaves one empty slide', () => {
   assert.equal(removeSlide('only\n', 0), '')
   assert.equal(parseDeck(removeSlide('only\n', 0)).slides.length, 1)
   assert.equal(removeSlide('one\n', 5), 'one\n')
+})
+
+test('moving a slide splices it to its final index', () => {
+  const raw = 'one\n\n---\n\ntwo\n\n---\n\nthree\n'
+  assert.equal(moveSlide(raw, 0, 2), 'two\n\n---\n\nthree\n\n---\n\none\n')
+  assert.equal(moveSlide(raw, 2, 0), 'three\n\n---\n\none\n\n---\n\ntwo\n')
+  assert.equal(moveSlide(raw, 1, 2), 'one\n\n---\n\nthree\n\n---\n\ntwo\n')
+})
+
+test('moving a slide keeps the frontmatter and tolerates odd targets', () => {
+  const raw = '---\ntitle: T\n---\n\none\n\n---\n\ntwo\n'
+  assert.equal(moveSlide(raw, 1, 0), '---\ntitle: T\n---\ntwo\n\n---\n\none\n')
+  assert.equal(parseDeck(moveSlide(raw, 1, 0)).meta.title, 'T')
+  // A same-index move and an out-of-range source are no-ops.
+  assert.equal(moveSlide(raw, 1, 1), raw)
+  assert.equal(moveSlide(raw, 5, 0), raw)
+  // A target past the last slide lands at the end.
+  assert.equal(moveSlide(raw, 0, 99), '---\ntitle: T\n---\ntwo\n\n---\n\none\n')
 })
 
 test('a separator typed in the editor buffer adds one slide, once', () => {

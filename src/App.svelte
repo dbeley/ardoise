@@ -1,6 +1,6 @@
 <script>
   import { onMount, tick, untrack } from 'svelte'
-  import { parseDeck, applySlideRaw, applyMeta, slugify, scanBlocks, splitSlides, cursorStart, contentLines, lineRange, lineDeleteRange, removeSlide } from './lib/deck.js'
+  import { parseDeck, applySlideRaw, applyMeta, slugify, scanBlocks, splitSlides, cursorStart, contentLines, lineRange, lineDeleteRange, removeSlide, moveSlide } from './lib/deck.js'
   import { normalizeKey, isCountDigit } from './lib/keys.js'
   import { move, operatorRange, clamp, listIndent } from './lib/motions.js'
   import { lineStarts, lineAt } from './lib/livepreview.js'
@@ -947,6 +947,29 @@
     showToast(`slide ${index + 1} deleted`)
   }
 
+  /**
+   * Move a slide from the overview (keyboard or drag). The source is rebuilt,
+   * as with `D`, so the editor buffer reloads on the moved slide.
+   */
+  function reorderSlide(from, to) {
+    const target = clamp(to, 0, total - 1)
+    if (target === from || from < 0 || from >= total) return
+    flushWrite()
+    // A pending write would land on the shifted slide.
+    clearTimeout(writeTimer)
+    writeTimer = null
+    source = moveSlide(source, from, target)
+    // The stage keeps its slide: follow it through the move.
+    if (slideIndex === from) slideIndex = target
+    else if (from < slideIndex && slideIndex <= target) slideIndex -= 1
+    else if (target <= slideIndex && slideIndex < from) slideIndex += 1
+    overviewCursor = target
+    docText = ''
+    cursor = 0
+    docVersion += 1
+    showToast(`slide ${from + 1} → ${target + 1}`)
+  }
+
   function askConfirm(message, action) {
     confirmMessage = message
     confirmAction = action
@@ -1252,19 +1275,25 @@
 
     if (mode === 'overview') {
       const cols = gridColumns()
-      if (key === 'esc' || key === 'o') {
+      if (key === 'esc' || key === 't') {
         event.preventDefault()
         setMode('present')
       } else if (key === 'enter' || key === 'espace') {
         event.preventDefault()
         goToSlide(overviewCursor)
         setMode('present')
-      } else if (key === 'l' || key === 'j' || key === '→') {
+      } else if (key === 'H') {
         event.preventDefault()
-        overviewMove(key === 'j' ? cols : 1)
-      } else if (key === 'h' || key === 'k' || key === '←') {
+        reorderSlide(overviewCursor, overviewCursor - 1)
+      } else if (key === 'L') {
         event.preventDefault()
-        overviewMove(key === 'k' ? -cols : -1)
+        reorderSlide(overviewCursor, overviewCursor + 1)
+      } else if (key === 'l' || key === 'j' || key === '↓') {
+        event.preventDefault()
+        overviewMove(key === 'j' || key === '↓' ? cols : 1)
+      } else if (key === 'h' || key === 'k' || key === '↑') {
+        event.preventDefault()
+        overviewMove(key === 'k' || key === '↑' ? -cols : -1)
       }
       return
     }
@@ -1574,6 +1603,11 @@
         event.preventDefault()
         openLine(true)
         return
+      case 't':
+        event.preventDefault()
+        overviewCursor = slideIndex
+        mode = 'overview'
+        return
       case '?':
         event.preventDefault()
         mode = 'help'
@@ -1702,6 +1736,7 @@
       goToSlide(target)
       setMode('present')
     }}
+    onmove={reorderSlide}
     onclose={() => setMode('present')}
   />
 {/if}

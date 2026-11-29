@@ -35,6 +35,7 @@ syntax-highlighted with its language while you edit it, exactly as it will print
 | `space` | next step, then next slide |
 | `>` / `J` / `<` / `K` | next / previous slide |
 | `D` | delete the current slide (asks first) |
+| `t` | overview (thumbnails); `H` / `L` or a drag reorders, `enter` opens |
 | `/` | search the deck |
 | `n` / `N` | next / previous match |
 | `h` `l` | character |
@@ -194,6 +195,11 @@ through `BroadcastChannel`; no server, no account.
 | `:export` | PDF through the browser print dialog |
 | `:theme nord` | palette: `ardoise`, `paper`, `gruvbox`, `nord` |
 | `:size 120`, `:size reset` | text size, 80% to 200% (`+` / `-` step it 5% at a time) |
+
+`t` (or `:overview`) opens the overview: a grid of every slide. `h` `j` `k` `l` or the
+arrows move the selection, `enter` goes to that slide, `esc` closes. `H` / `L` move the
+selected slide one place left or right, and a thumbnail can be dragged onto another one —
+a bar marks where it will land. Both write the new order back to the markdown.
 
 A deck can set its own `theme:` in the frontmatter. The deck as edited, the theme, the
 last slide and the text size are kept in `localStorage`; nothing leaves the browser.
