@@ -16,20 +16,12 @@
  *   <!-- layout: center --> centre this slide vertically
  */
 
-const FRONTMATTER_KEYS = ['title', 'author', 'theme', 'subtitle', 'date', 'event']
-
 export function parseFrontmatter(source) {
-  const text = String(source ?? '').replace(/\r\n?/g, '\n')
-  if (!text.startsWith('---\n')) return { meta: {}, body: text }
-
-  const end = text.indexOf('\n---', 4)
-  if (end === -1) return { meta: {}, body: text }
-
-  const head = text.slice(4, end)
-  const body = text.slice(end + 4).replace(/^\n+/, '')
+  const { head, body } = splitHead(source)
+  if (!head) return { meta: {}, body }
 
   const meta = {}
-  for (const line of head.split('\n')) {
+  for (const line of head.split('\n').slice(1, -1)) {
     const match = line.match(/^([A-Za-z0-9_-]+)\s*:\s*(.*)$/)
     if (!match) continue
     const key = match[1].trim()
@@ -88,7 +80,7 @@ export function splitSlides(body) {
 export function blockKind(text) {
   const first = text.trimStart()
   if (/^#{1,6}\s/.test(first)) return 'heading'
-  if (/^(-|\*|\+|\d+\.)\s/m.test(first) && /^(-|\*|\+|\d+\.)\s/.test(first)) return 'list'
+  if (/^(-|\*|\+|\d+\.)\s/.test(first)) return 'list'
   if (/^(`{3,}|~{3,})/.test(first)) return 'fence'
   if (/^:::\s*[A-Za-z]/.test(first)) return 'box'
   if (/^>/.test(first)) return 'quote'
@@ -430,9 +422,9 @@ function formatMetaValue(value) {
 /** Separate the YAML header from the body, keeping the header verbatim. */
 export function splitHead(source) {
   const text = String(source ?? '').replace(/\r\n?/g, '\n')
-  if (!text.startsWith('---\n')) return { head: '', body: text, eol: '\n' }
+  if (!text.startsWith('---\n')) return { head: '', body: text }
   const end = text.indexOf('\n---', 4)
-  if (end === -1) return { head: '', body: text, eol: '\n' }
+  if (end === -1) return { head: '', body: text }
   return { head: text.slice(0, end + 4), body: text.slice(end + 4).replace(/^\n+/, '') }
 }
 

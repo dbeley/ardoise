@@ -224,14 +224,19 @@ export function listIndent(text, pos, delta = 1) {
   return { from: start, to: start + remove, insert: '', pos: Math.max(start, pos - remove) }
 }
 
+/** What Enter inserts on a line: the next list item, or a plain newline. */
+export function listContinuation(line) {
+  const match = String(line ?? '').match(/^(\s*)([-*+]|\d+\.)\s/)
+  return match ? `\n${match[1]}${match[2]} ` : '\n'
+}
+
 /**
  * Smart newline: inside a list, continue the bullet; otherwise a plain line.
  */
 export function smartNewline(text, pos) {
   const start = lineStart(text, pos)
   const line = text.slice(start, lineEnd(text, pos))
-  const bullet = line.match(/^(\s*)([-*+]|\d+\.)\s/)
-  const insert = bullet ? `\n${bullet[1]}${bullet[2]} ` : '\n'
+  const insert = listContinuation(line)
   return {
     text: text.slice(0, pos) + insert + text.slice(pos),
     pos: pos + insert.length,

@@ -186,10 +186,6 @@ export function renderMarkdown(source) {
   return html
 }
 
-export function renderInline(source) {
-  return md.renderInline(String(source ?? ''))
-}
-
 /** Render mermaid blocks, called from the `diagrams` action. */
 let mermaidPromise = null
 async function getMermaid() {

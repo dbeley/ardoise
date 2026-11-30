@@ -2,7 +2,7 @@
   import { onMount, tick, untrack } from 'svelte'
   import { parseDeck, applySlideRaw, applyMeta, slugify, scanBlocks, splitSlides, cursorStart, contentLines, lineRange, lineDeleteRange, removeSlide, moveSlide } from './lib/deck.js'
   import { normalizeKey, isCountDigit } from './lib/keys.js'
-  import { move, operatorRange, clamp, listIndent } from './lib/motions.js'
+  import { move, operatorRange, clamp, listIndent, lineStart as motionLineStart, lineEnd as motionLineEnd, listContinuation } from './lib/motions.js'
   import { lineStarts, lineAt } from './lib/livepreview.js'
   import { setDocument, setReadOnly, setPending, setFind, markVisualLine } from './lib/editor.js'
   import { undo as editorUndo } from '@codemirror/commands'
@@ -62,7 +62,6 @@
   let toastMsg = $state('')
   let overviewCursor = $state(0)
   let printAll = $state(false)
-  let stageEl = $state(null)
   let fileInput = $state(null)
   let confirmMessage = $state('')
   let confirmAction = null
@@ -805,8 +804,7 @@
 
   function newParagraph() {
     const block = docBlocks[blockIndex]
-    const value = text()
-    const offset = block ? lineOffset(block.endLine) + (value.split('\n')[block.endLine]?.length ?? 0) : value.length
+    const offset = blockEnd()
     const insert = block?.kind === 'list' ? '\n\n- ' : '\n\n'
     view.dispatch({
       changes: { from: offset, insert },
@@ -825,8 +823,7 @@
     const value = text()
     const at = below ? lineEnd() : lineStart()
     const line = value.slice(lineStart(), lineEnd())
-    const bullet = below ? line.match(/^\s*([-*+]|\d+\.)\s/) : null
-    const insert = bullet ? `\n${bullet[0]}` : '\n'
+    const insert = below ? listContinuation(line) : '\n'
     const cursor = below ? at + insert.length : at
     view.dispatch({
       changes: { from: at, insert },
@@ -839,10 +836,8 @@
   function insertNewline() {
     const value = text()
     const position = head()
-    const lineStart = value.lastIndexOf('\n', Math.max(0, position - 1)) + 1
-    const line = value.slice(lineStart, position)
-    const bullet = line.match(/^\s*([-*+]|\d+\.)\s/)
-    const insert = bullet ? `\n${bullet[0]}` : '\n'
+    const start = value.lastIndexOf('\n', Math.max(0, position - 1)) + 1
+    const insert = listContinuation(value.slice(start, position))
     view.dispatch({
       changes: { from: position, insert },
       selection: { anchor: position + insert.length },
@@ -1266,15 +1261,11 @@
   }
 
   function lineStart() {
-    const value = text()
-    const index = value.lastIndexOf('\n', Math.max(0, head() - 1))
-    return index === -1 ? 0 : index + 1
+    return motionLineStart(text(), head())
   }
 
   function lineEnd() {
-    const value = text()
-    const index = value.indexOf('\n', head())
-    return index === -1 ? value.length : index
+    return motionLineEnd(text(), head())
   }
 
   function insertText(value) {
@@ -1719,7 +1710,7 @@
 
 <div class="progress-top" style="width: {progress}%"></div>
 
-<div class="stage" bind:this={stageEl}>
+<div class="stage">
   <div class="slide-scroll" class:is-centered={slide?.layout === 'center'}>
     <SlideEditor
       bind:view
@@ -1788,7 +1779,6 @@
   <Overview
     slides={deck.slides}
     cursor={overviewCursor}
-    currentIndex={slideIndex}
     onselect={(target) => {
       goToSlide(target)
       setMode('present')

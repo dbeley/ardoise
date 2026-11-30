@@ -1,7 +1,7 @@
 <script>
   import SlideView from './SlideView.svelte'
 
-  let { slides = [], cursor = 0, currentIndex = 0, title = '', onselect, onclose, onmove } = $props()
+  let { slides = [], cursor = 0, onselect, onclose, onmove } = $props()
 
   let dragging = $state(null)
   // Where the dragged slide would land: before or after this thumb.

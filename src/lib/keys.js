@@ -119,7 +119,4 @@ export function prettyKey(key) {
   return key
 }
 
-export function isEditableTarget(target) {
-  if (!target || !(target instanceof HTMLElement)) return false
-  return target.tagName === 'INPUT' || target.isContentEditable
-}
+

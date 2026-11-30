@@ -28,9 +28,6 @@ export const storage = {
   saveDeckSource: (source) => write('deck', source),
   clearDeckSource: () => write('deck', null),
 
-  scratch: () => read('scratch', {}),
-  saveScratch: (scratchObj) => write('scratch', scratchObj),
-
   theme: () => read('theme', 'ardoise'),
   saveTheme: (theme) => write('theme', theme),
 
