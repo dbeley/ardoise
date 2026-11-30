@@ -213,6 +213,16 @@
     setMode('present')
   })
 
+  onMount(() => {
+    // Closing the tab inside the 300ms write window must not lose the edit.
+    const flush = () => {
+      flushWrite()
+      storage.saveDeckSource(source)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  })
+
   /* ---------- document ---------- */
 
   function text() {
@@ -888,6 +898,8 @@
   }
 
   function adoptDeck(value, label) {
+    // Fold a pending edit back before the deck goes away.
+    flushWrite()
     // A pending write from the previous deck would land on the new one.
     clearTimeout(writeTimer)
     writeTimer = null
@@ -901,9 +913,19 @@
     if (label) showToast(label)
   }
 
+  /** Opening another deck replaces the current one: ask first, like `:new`. */
+  function confirmReplace(action) {
+    if (!source.trim()) {
+      action()
+      return
+    }
+    askConfirm('Opening another deck replaces the current one. Continue? (y / n)', action)
+  }
+
   async function loadFile(file) {
     if (!file) return
-    adoptDeck(await file.text(), `deck loaded: ${file.name}`)
+    const value = await file.text()
+    confirmReplace(() => adoptDeck(value, `deck loaded: ${file.name}`))
   }
 
   function openFilePicker() {
@@ -916,13 +938,15 @@
       showToast('import failed (URL or CORS)')
       return
     }
-    try {
-      const response = await fetch(target)
-      if (!response.ok) throw new Error(String(response.status))
-      adoptDeck(await response.text(), 'deck imported from URL')
-    } catch {
-      showToast('import failed (URL or CORS)')
-    }
+    confirmReplace(async () => {
+      try {
+        const response = await fetch(target)
+        if (!response.ok) throw new Error(String(response.status))
+        adoptDeck(await response.text(), 'deck imported from URL')
+      } catch {
+        showToast('import failed (URL or CORS)')
+      }
+    })
   }
 
   function onDrop(event) {
@@ -1031,7 +1055,7 @@
   }
 
   function openTutorial() {
-    adoptDeck(tutorial, 'tutorial loaded')
+    confirmReplace(() => adoptDeck(tutorial, 'tutorial loaded'))
   }
 
   function openImage() {
@@ -1183,7 +1207,11 @@
     { id: 'code', key: 'code nix', label: 'insert a code block', run: (q) => insertCode(q.split(/\s+/)[1]) },
     { id: 'link', key: 'link', label: 'insert a link (URL + text)', run: openLink },
     { id: 'table', key: 'table 3x4', label: 'insert a table (cols x rows)', run: (q) => insertTable(q.split(/\s+/)[1]) },
-    { id: 'theme', key: 'theme nord', label: 'change theme', run: (q) => setTheme(q.split(/\s+/)[1] || cycleTheme()) },
+    { id: 'theme', key: 'theme nord', label: 'change theme', run: (q) => {
+        const argument = q.split(/\s+/)[1]
+        if (argument) setTheme(argument)
+        else cycleTheme()
+      } },
     { id: 'meta', key: 'meta', label: 'edit title, author, theme (frontmatter)', run: openMeta },
     { id: 'size', key: 'size 120', label: 'text size (80-200%)', run: (q) => {
         const argument = q.split(/\s+/)[1]
