@@ -45,7 +45,7 @@ function buildMarkdown() {
       : md.utils.escapeHtml(code)
 
     const label = lang || 'text'
-    return `<div class="code" data-lang="${label}"><pre><code class="hljs">${highlighted}</code></pre></div>`
+    return `<div class="code" data-lang="${md.utils.escapeHtml(label)}"><pre><code class="hljs">${highlighted}</code></pre></div>`
   }
 
   md.renderer.rules.image = (tokens, idx, options, env, self) => {

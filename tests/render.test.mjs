@@ -59,6 +59,17 @@ test('an image inside a sentence stays inline', () => {
   assert.ok(!html.includes('<figure'), html)
 })
 
+test('a fence language cannot inject an attribute', () => {
+  const html = renderMarkdown('```x"onmouseover="window.pwned=1\ncode\n```')
+  assert.ok(!html.includes('onmouseover="window.pwned=1">'), html)
+  assert.ok(html.includes('data-lang="x&quot;onmouseover=&quot;window.pwned=1"'), html)
+})
+
+test('a known fence keeps its language label', () => {
+  const html = renderMarkdown('```nix\n{ pkgs }: pkgs.hello\n```')
+  assert.ok(html.includes('data-lang="nix"'), html)
+})
+
 test('a caption escapes its markup', () => {
   const html = renderMarkdown('![a <b> & c](u.jpg)')
   assert.ok(html.includes('<figcaption>a &lt;b&gt; &amp; c</figcaption>'), html)
