@@ -297,9 +297,14 @@ export function buildDecorations(text, selections = []) {
       if (to <= contentStart || overlaps(code, from, to)) continue
       const textFrom = from + 1
       const textTo = textFrom + link[1].length
-      marks.push({ from: start + textFrom, to: start + textTo, className: 'cm-link' })
+      // `![alt](src)` is an image: hide its bang too, and do not style the
+      // alt as a link (there is nothing to follow).
+      const image = from > 0 && line[from - 1] === '!'
+      if (!image) {
+        marks.push({ from: start + textFrom, to: start + textTo, className: 'cm-link' })
+      }
       if (!isActive) {
-        replaces.push({ from: start + from, to: start + textFrom })
+        replaces.push({ from: start + (image ? from - 1 : from), to: start + textFrom })
         replaces.push({ from: start + textTo, to: start + to })
       }
     }

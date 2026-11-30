@@ -160,6 +160,15 @@ test('an image line becomes a widget away from the cursor', () => {
   })
 })
 
+test('an inline image hides its bang and is not a link', () => {
+  const text = '# T\n\nsee ![a cat](u.png) here\n'
+  const { replaces, marks } = buildDecorations(text, [{ from: 0, to: 0 }])
+  const hidden = replaces.map((replace) => text.slice(replace.from, replace.to)).join('')
+  // The bang is part of what gets hidden, along with the brackets and the URL.
+  assert.equal(hidden, '![](u.png)')
+  assert.equal(marks.filter((mark) => mark.className === 'cm-link').length, 0)
+})
+
 test('the cursor line keeps the image markup', () => {
   const text = '![A cat|60%](https://x/y.jpg)\n\ntext'
   const active = buildDecorations(text, [{ from: 2, to: 2 }])
