@@ -66,6 +66,8 @@
   let fileInput = $state(null)
   let confirmMessage = $state('')
   let confirmAction = null
+  // The one deck-level change CodeMirror cannot undo: a slide delete or move.
+  let undoState = null
 
   let countBuf = ''
   let pendingOp = null
@@ -480,10 +482,16 @@
   /* ---------- navigation ---------- */
 
   function goToSlide(target, line = 0) {
+    const wanted = Number(target)
+    if (!Number.isFinite(wanted)) {
+      showToast('slide: 7')
+      return
+    }
     flushWrite()
     wantedLine = line
-    const next = clamp(target, 0, total - 1)
+    const next = clamp(wanted, 0, total - 1)
     if (next === slideIndex) {
+      wantedLine = 0
       place(line < 0 ? view?.state.doc.length ?? 0 : lineOffset(line))
       return
     }
@@ -840,8 +848,23 @@
     if (locked) setReadOnly(view, false)
     const done = editorUndo(view)
     if (locked && !view.state.readOnly) setReadOnly(view, true)
+    if (!done && restoreUndo()) return
     if (!done) showToast('nothing to undo')
     view.focus()
+  }
+
+  /** Put back the deck as it was before the last slide delete or move. */
+  function restoreUndo() {
+    if (!undoState) return false
+    const state = undoState
+    undoState = null
+    source = state.source
+    slideIndex = clamp(state.slideIndex, 0, parseDeck(state.source).slides.length - 1)
+    docText = ''
+    cursor = 0
+    docVersion += 1
+    showToast('undo')
+    return true
   }
 
   /* ---------- files ---------- */
@@ -868,6 +891,7 @@
     // A pending write from the previous deck would land on the new one.
     clearTimeout(writeTimer)
     writeTimer = null
+    undoState = null
     source = value
     slideIndex = 0
     docText = ''
@@ -934,12 +958,14 @@
 
   function removeCurrentSlide() {
     flushWrite()
+    const previous = source
     const index = slideIndex
     const target = clamp(index, 0, total - 2)
     // A pending write would land on the shifted slide.
     clearTimeout(writeTimer)
     writeTimer = null
     source = removeSlide(source, index)
+    undoState = { source: previous, slideIndex: index }
     slideIndex = target
     docText = ''
     cursor = 0
@@ -955,10 +981,13 @@
     const target = clamp(to, 0, total - 1)
     if (target === from || from < 0 || from >= total) return
     flushWrite()
+    const previous = source
+    const previousIndex = slideIndex
     // A pending write would land on the shifted slide.
     clearTimeout(writeTimer)
     writeTimer = null
     source = moveSlide(source, from, target)
+    if (source !== previous) undoState = { source: previous, slideIndex: previousIndex }
     // The stage keeps its slide: follow it through the move.
     if (slideIndex === from) slideIndex = target
     else if (from < slideIndex && slideIndex <= target) slideIndex -= 1
