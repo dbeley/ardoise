@@ -10,14 +10,13 @@ npm run dev        # http://localhost:5173
 ```
 
 `npm test` is the gate: any change to `src/lib/deck.js`, `src/lib/motions.js` or
-`src/lib/livepreview.js` must keep the 40 checks green, and add one when it changes a
+`src/lib/livepreview.js` must keep the checks green, and add one when it changes a
 behaviour.
 
 ## Two architectural rules
 
-1. **`lib/keys.js` is the only key table.** It feeds both the event handler and the `?`
-   help. Adding a key without declaring it there breaks the promise that the help tells
-   the truth.
+1. **`lib/keys.js` is the key table behind the `?` help.** The handler is the switch in
+   `App.svelte`: a new key must be added to both, or the help starts lying.
 2. **An edit replaces lines.** A block knows its `startLine`-`endLine` range in the
    slide's markdown. Never shortcut that by rewriting the whole slide: `<!-- note: -->`
    comments and `<!-- pause -->` markers must survive.

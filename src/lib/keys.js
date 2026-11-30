@@ -1,7 +1,7 @@
 /**
- * keys.js - the single source of truth for the keyboard.
- * The same table feeds the event handler and the `?` help, so the help cannot
- * drift from the real behaviour.
+ * keys.js - the keyboard table behind the `?` help.
+ * The event handler lives in App.svelte: a new key must be added in both
+ * places, or the help starts lying.
  *
  * Model: one cursor inside the deck. The line is the unit of vertical
  * movement and of `dd`/`yy`/`cc` (a paragraph is one key, a code block is one
