@@ -122,8 +122,31 @@ function extractContainers(source) {
   const lines = source.split('\n')
   const out = []
   let current = null
+  let fenceChar = null
+  let inComment = false
 
   for (const line of lines) {
+    if (inComment) {
+      out.push(line)
+      if (line.includes('-->')) inComment = false
+      continue
+    }
+    const fence = line.match(/^\s*(`{3,}|~{3,})/)
+    if (fence) {
+      if (!fenceChar) fenceChar = fence[1][0]
+      else if (new RegExp(`^\\s*${fenceChar}{3,}\\s*$`).test(line)) fenceChar = null
+      out.push(line)
+      continue
+    }
+    if (fenceChar) {
+      out.push(line)
+      continue
+    }
+    if (/^\s*<!--/.test(line)) {
+      out.push(line)
+      if (!line.includes('-->')) inComment = true
+      continue
+    }
     const open = line.match(/^\s*:::\s*([A-Za-z][\w-]*)?\s*$/)
     if (open && !current) {
       current = { kind: open[1] || 'note', lines: [] }

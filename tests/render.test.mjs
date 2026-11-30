@@ -65,6 +65,18 @@ test('a fence language cannot inject an attribute', () => {
   assert.ok(html.includes('data-lang="x&quot;onmouseover=&quot;window.pwned=1"'), html)
 })
 
+test('a ::: line inside a code fence stays code', () => {
+  const html = renderMarkdown('```\n:::\n```')
+  assert.ok(html.includes(':::'), html)
+  assert.ok(!html.includes('class="box'), html)
+})
+
+test('a ::: inside a comment is not a container', () => {
+  const html = renderMarkdown('<!--\n:::\nkey\n-->\n\ntext')
+  assert.ok(!html.includes('class="box'), html)
+  assert.ok(html.includes('text'), html)
+})
+
 test('a known fence keeps its language label', () => {
   const html = renderMarkdown('```nix\n{ pkgs }: pkgs.hello\n```')
   assert.ok(html.includes('data-lang="nix"'), html)
