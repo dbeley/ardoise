@@ -5,21 +5,22 @@
 ```bash
 nix develop        # Node 22 (or any Node >= 22.12)
 npm ci
-npm test           # core: blocks, editing, motions, live preview
+npm test           # no browser
 npm run dev        # http://localhost:5173
 ```
 
-`npm test` is the gate: any change to `src/lib/deck.js`, `src/lib/motions.js` or
-`src/lib/livepreview.js` must keep the checks green, and add one when it changes a
-behaviour.
+`npm test` is the gate: the pure modules in `src/lib/` have a test file in `tests/`, so
+a change must keep the checks green and add one when it changes a behaviour.
 
 ## Two architectural rules
 
 1. **`lib/keys.js` is the key table behind the `?` help.** The handler is the switch in
    `App.svelte`: a new key must be added to both, or the help starts lying.
-2. **An edit replaces lines.** A block knows its `startLine`-`endLine` range in the
-   slide's markdown. Never shortcut that by rewriting the whole slide: `<!-- note: -->`
-   comments and `<!-- pause -->` markers must survive.
+2. **An edit stays inside the slide buffer.** The editor holds one slide's raw
+   markdown and `applySlideRaw` replaces exactly that slide; never reserialise the
+   whole deck, which would drop free-form frontmatter keys and rewrite the separators.
+   `<!-- note: -->` comments and `<!-- pause -->` markers survive because they are in
+   the buffer. Block line ranges are for navigation and pacing, not for writing.
 
 A third one, specific to the editor: **decorations never hide the cursor's line**. Hiding
 syntax is fine everywhere else, but the line being edited must stay readable and
