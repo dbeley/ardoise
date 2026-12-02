@@ -4,31 +4,32 @@
  * places, or the help starts lying.
  *
  * Model: one cursor inside the deck. The line is the unit of vertical
- * movement and of `dd`/`yy`/`cc` (a paragraph is one key, a code block is one
- * key per line); the block is the unit of pacing (`space`, `}`, `{`).
+ * movement and of `dd`/`yy`/`cc`: every content line is a stop, a hard-wrapped
+ * paragraph and an item of a code block included. The block is the unit of
+ * pacing (`space`, `}`, `{`).
  */
 
 export const KEYMAP = [
   {
     group: 'Move',
     items: [
-      { keys: ['j', 'k'], label: 'next / previous line (inside blocks too)' },
-      { keys: ['}', '{'], label: 'next / previous block (paragraph, list, code)' },
-      { keys: ['espace'], label: 'next step (segment, then slide)' },
+      { keys: ['j', 'k'], label: 'next / previous line, crossing slides at the edge' },
+      { keys: ['}', '{'], label: 'next / previous block (paragraph, list, code), crossing slides' },
+      { keys: ['espace'], label: 'next step (then the next slide)' },
       { keys: ['>', 'J', '<', 'K'], label: 'next / previous slide' },
-      { keys: ['D'], label: 'delete the current slide' },
+      { keys: ['D'], label: 'delete the current slide (asks first)' },
       { keys: ['/', 'n', 'N'], label: 'search, next / previous match' },
       { keys: ['3', 'G'], label: 'jump to slide 3' },
-      { keys: ['gg', 'G'], label: 'first / last paragraph of the slide' },
+      { keys: ['gg', 'G'], label: 'first / last block of the slide' },
     ],
   },
   {
-    group: 'Inside a paragraph',
+    group: 'In the text',
     items: [
       { keys: ['h', 'l'], label: 'character' },
       { keys: ['w', 'b', 'e'], label: 'next word, previous word, word end' },
       { keys: ['0', '$'], label: 'start / end of line' },
-      { keys: ['↑', '↓'], label: 'line inside the block, keeping the column' },
+      { keys: ['↑', '↓'], label: 'line, keeping the column' },
       { keys: ['2', 'w'], label: 'count on a motion' },
     ],
   },
@@ -44,8 +45,8 @@ export const KEYMAP = [
       { keys: ['y', 'yy'], label: 'yank (y + motion, or the line)' },
       { keys: ['p', 'P'], label: 'paste after / before' },
       { keys: ['"1p'], label: 'paste from register 1-9' },
-      { keys: ['Tab'], label: 'indent / outdent a list item' },
-      { keys: ['d', 'w'], label: 'delete (d + motion, d} to the end of the block)' },
+      { keys: ['Tab', 'Shift+Tab'], label: 'indent / outdent a list item' },
+      { keys: ['d', 'w'], label: 'delete (d + motion, d} / d{ to the block edge)' },
       { keys: ['d', 'd'], label: 'delete the line under the cursor' },
       { keys: ['c', 'w'], label: 'change (c + motion)' },
       { keys: ['C'], label: 'change the whole line' },
@@ -58,8 +59,8 @@ export const KEYMAP = [
     group: 'Select',
     items: [
       { keys: ['v', 'V'], label: 'select characters / whole lines' },
-      { keys: ['d', 'y', 'c'], label: 'delete, yank, change the selection' },
-      { keys: ['p'], label: 'paste over the selection' },
+      { keys: ['d', 'x', 'y', 'c'], label: 'delete, yank, change the selection' },
+      { keys: ['p', 'P'], label: 'paste over the selection' },
       { keys: ['o'], label: 'swap the two ends' },
       { keys: ['esc'], label: 'cancel the selection' },
     ],
@@ -70,7 +71,7 @@ export const KEYMAP = [
       { keys: ['t'], label: 'open the overview (thumbnails)' },
       { keys: ['h', 'j', 'k', 'l'], label: 'move between slides' },
       { keys: ['H', 'L'], label: 'move the slide left / right (or drag it)' },
-      { keys: ['enter'], label: 'go to the selected slide' },
+      { keys: ['enter', 'espace'], label: 'go to the selected slide' },
       { keys: ['esc'], label: 'close (t does too)' },
     ],
   },
@@ -84,6 +85,7 @@ export const KEYMAP = [
       { keys: [':'], label: 'command palette' },
       { keys: ['+', '-'], label: 'text size' },
       { keys: ['?'], label: 'this help' },
+      { keys: ['q'], label: 'close the help' },
     ],
   },
 ]
@@ -115,8 +117,11 @@ export function normalizeKey(event) {
   return KEY_ALIASES[event.key] || event.key
 }
 
+/** How a key reads in the help: the internal `espace` id is the space key. */
+const PRETTY = { espace: 'space' }
+
 export function prettyKey(key) {
-  return key
+  return PRETTY[key] ?? key
 }
 
 

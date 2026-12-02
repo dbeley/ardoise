@@ -37,8 +37,8 @@ There are no longer two places: the cursor is **inside** the presentation.
 
 <!-- pause -->
 
-- `j` and `k` walk down and up, **paragraph** by paragraph
-- a paragraph is a slide step: navigation *is* the pacing
+- `j` and `k` walk down and up, **line** by line
+- `space` reveals the next step: navigation *is* the pacing
 - `w` `b` `h` `l` refine down to the word and the character
 
 <!-- pause -->
@@ -79,7 +79,7 @@ You do not switch between "presenting" and "editing": you change granularity.
 - `0` `$`: start and end of line
 - `x`, `d`+motion, `c`+motion: delete, change
 - `u`: undo
-- `A`, `I`, `O`: end of line, start of line, new paragraph
+- `A`, `I`: end of line, start of line; `o` / `O`: open a line below / above
 - `Tab` / `Shift+Tab`: nest or unnest a list item
 - `esc`: back to the cursor, without leaving the stage
 
@@ -93,7 +93,7 @@ Counts work: `3w`, `2x`, `d2w`.
 
 ## Steps
 
-One paragraph per step, or groups with `<!-- pause -->`. It is written, not clicked.
+A step is the blocks up to the next `<!-- pause -->`. It is written, not clicked.
 
 <!-- pause -->
 
@@ -105,7 +105,7 @@ One paragraph per step, or groups with `<!-- pause -->`. It is written, not clic
 
 <!-- pause -->
 
-`space` jumps to the next group; `j` moves down a single paragraph.
+`space` jumps to the next step; `j` moves down a single line.
 
 ---
 
@@ -150,8 +150,8 @@ A diagram is text: it is edited during the take, like everything else.
 
 | key | gesture |
 |---|---|
-| `j` / `k` | next / previous paragraph |
-| `space` | next step (group) |
+| `j` / `k` | next / previous line |
+| `space` | next step |
 | `>` / `<` | next / previous slide |
 | `/` / `n` | search, then next match |
 | `i` `a` `A` `I` `O` | write, in place |
@@ -185,7 +185,7 @@ Both can change mid-take: nothing reloads, nothing flashes.
 
 ## Recording cleanly
 
-- `?raw=1` hides the stage footer **and the paragraph marker**
+- `?raw=1` hides the stage chrome: footer, progress bar, cursor and search highlights
 - `f` goes fullscreen
 - `M` opens the notes on your second screen
 - `s` downloads the current markdown

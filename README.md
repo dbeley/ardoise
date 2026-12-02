@@ -30,8 +30,8 @@ syntax-highlighted with its language while you edit it, exactly as it will print
 
 | key | gesture |
 |---|---|
-| `j` / `k` | next / previous line (a paragraph is one key, a code block is one key per line) |
-| `}` / `{` | next / previous block (paragraph, list, code block) |
+| `j` / `k` | next / previous line (every content line, code blocks included; crosses to the next / previous slide at the edge) |
+| `}` / `{` | next / previous block (paragraph, list, code block); crosses slides at the edge |
 | `space` | next step, then next slide |
 | `>` / `J` / `<` / `K` | next / previous slide |
 | `D` | delete the current slide (asks first) |
@@ -42,7 +42,7 @@ syntax-highlighted with its language while you edit it, exactly as it will print
 | `w` `b` `e` | next word, previous word, word end |
 | `0` `$` | start / end of line |
 | `↑` `↓` | line, keeping the column |
-| `gg` / `G` | first / last paragraph of the slide |
+| `gg` / `G` | first / last block of the slide |
 | `3` `G` | go to slide 3 |
 | `i` `a` `A` `I` | insert: before, after, end of line, start of line |
 | `o` / `O` | new line below / above (insert) |
@@ -106,8 +106,8 @@ theme: ardoise
 
 HTML comments stay in the markdown but never reach the rendered output (overview,
 print, speaker notes). A slide is split into **blocks** (headings, paragraphs, lists,
-code, callouts, tables). A table is drawn on the stage as it will print — header,
-rows, and a sideways scroll when it is wider than the slide — and its markdown comes
+code, callouts, tables). A table is drawn on the stage as it will print - header,
+rows, and a sideways scroll when it is wider than the slide - and its markdown comes
 back while the cursor is inside it, so the cells can be typed. The line is the unit of
 movement and of `dd`/`yy`/`cc`: `j`
 walks every content line of a slide, a code block or a list item included. The block is
@@ -126,7 +126,7 @@ the image at the chosen width. The image is loaded from its host each time the s
 shown.
 
 The description is the image's **caption**. An image alone in its paragraph becomes a
-figure: the caption sits under the image, small and muted, inside the image's width — so
+figure: the caption sits under the image, small and muted, inside the image's width - so
 it reads as that image's caption, not as the next paragraph. An image with no
 description shows no caption. It also serves as the `alt` (accessibility, and the text
 shown when the image does not load).
@@ -182,8 +182,12 @@ through `BroadcastChannel`; no server, no account.
 | `?deck=./deck.md` | load a deck at startup |
 | `:new` / `:reset` | start over from a blank deck (asks first) |
 | `:meta` | edit the metadata: title, author, theme |
-| `:tutor` | open the tutorial |
+| `:tutor` | open the tutorial (asks first if the deck is not empty) |
 | `:search` | search the deck (same as `/`) |
+| `:step` | next step |
+| `:next` / `:prev` | next / previous block |
+| `:slide 7` | go to slide 7 |
+| `:edit` | type here (insert mode) |
 | `:overview` | slide overview (thumbnails) |
 | `:paragraph` | new paragraph after the current block |
 | `:delete slide` | delete the current slide (same as `D`, asks first) |
@@ -191,14 +195,18 @@ through `BroadcastChannel`; no server, no account.
 | `:code` / `:code nix` | insert an empty code block (language optional) |
 | `:table` / `:table 3x4` | insert an empty table (columns x rows, default 2x1) |
 | `:link` | insert a link (URL + text) |
-| `s` | download the deck as markdown (`:w` works too) |
+| `s` | download the deck as markdown (`:save`, `:w`) |
 | `:export` | PDF through the browser print dialog |
-| `:theme nord` | palette: `ardoise`, `paper`, `gruvbox`, `nord` |
-| `:size 120`, `:size reset` | text size, 80% to 200% (`+` / `-` step it 5% at a time) |
+| `:theme nord` | palette: `ardoise`, `paper`, `gruvbox`, `nord` (`:theme` alone cycles) |
+| `:size 120`, `:size reset` | text size, 80% to 200% (`+` / `-` step it 5% at a time; `:size` alone shows it) |
+| `:undo` | undo the last edit (same as `u`) |
+| `:presenter` | speaker window (same as `M`) |
+| `:raw` | toggle capture mode (same as `?raw=1`) |
+| `:help` | keyboard help (same as `?`) |
 
 `t` (or `:overview`) opens the overview: a grid of every slide. `h` `j` `k` `l` or the
 arrows move the selection, `enter` goes to that slide, `esc` closes. `H` / `L` move the
-selected slide one place left or right, and a thumbnail can be dragged onto another one —
+selected slide one place left or right, and a thumbnail can be dragged onto another one -
 a bar marks where it will land. Both write the new order back to the markdown.
 
 A deck can set its own `theme:` in the frontmatter. The deck as edited, the theme, the
@@ -230,13 +238,14 @@ keys, so hand-written keys and the rest of the file stay untouched.
 
 ## Recording (OBS)
 
-- `?raw=1` hides the stage footer and the paragraph marker.
+- `?raw=1` hides the stage chrome: footer, progress bar, cursor, selection and search
+  highlights.
 - Use `http://localhost:5173/?raw=1` as a browser source, 1920x1080; `f` for fullscreen.
 - `screenkey` (or an OBS keystroke overlay) makes the shortcuts readable.
 
 | parameter | effect |
 |---|---|
-| `?raw=1` | capture mode (no stage footer) |
+| `?raw=1` | capture mode (stage chrome hidden) |
 | `?slide=7` | start on slide 7 |
 | `?theme=paper` | force a theme |
 | `?deck=/path/deck.md` | load a deck from a URL |
@@ -249,8 +258,8 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # static dist/
 npm run preview    # serves dist/
-npm test           # no browser: blocks, editing, motions, live preview
-npm run test:e2e   # browser: keyboard, search, paste, notes, cursor
+npm test           # no browser: every pure module (deck, motions, render, search...)
+npm run test:e2e   # browser: keyboard, editing, search, tables, visual...
 ```
 
 The browser suite needs Chromium once: `npx playwright install chromium`. On NixOS the

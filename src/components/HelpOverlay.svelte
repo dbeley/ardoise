@@ -30,7 +30,7 @@
     <div class="panel-head">
       <strong>ardoise</strong>
       <span>keyboard</span>
-      <span style="margin-left:auto">esc to close</span>
+      <span style="margin-left:auto">esc or q to close</span>
     </div>
 
     <div class="panel-body">
