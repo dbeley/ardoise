@@ -1,9 +1,8 @@
 /**
- * motions.js - cursor motions and operators over a block's text.
+ * motions.js - cursor motions and operators over a slide's text.
  *
- * A block is a string (the paragraph's raw markdown). Every function works on
- * character offsets in that string, which makes editing exact: we change the
- * text, not the rendering.
+ * Every function works on character offsets in that string, which makes
+ * editing exact: we change the text, not the rendering.
  */
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u
@@ -139,7 +138,7 @@ export function move(text, pos, motion, count = 1) {
 }
 
 /** Range [start, end) covered by an operator (d, c) followed by a motion.
- * `dd`/`cc` (motion === 'd') renvoie la ligne sous le curseur.
+ * `dd`/`cc` (motion === 'd') is the line under the cursor.
  */
 export function operatorRange(text, pos, motion, count = 1) {
   const start = clamp(pos, 0, text.length)
@@ -190,7 +189,7 @@ export function operatorRange(text, pos, motion, count = 1) {
   }
 }
 
-/** Supprime une plage et renvoie { text, pos }. */
+/** Delete a range and return `{ text, pos }`. */
 export function deleteRange(text, from, to) {
   const start = clamp(Math.min(from, to), 0, text.length)
   const end = clamp(Math.max(from, to), 0, text.length)

@@ -1,11 +1,11 @@
 /**
  * render.js - markdown to HTML, tuned for the presenterm-like look.
  *
- * Ajoute :
+ * Adds:
  *  - syntax highlighting (highlight.js, house theme)
  *  - ```mermaid blocks left as placeholders, hydrated in the DOM
  *  - didactic containers: ::: key / warn / ok / note / quote
- *  - liens externes en target=_blank
+ *  - external links with target=_blank
  */
 import MarkdownIt from 'markdown-it'
 import { highlightHtml, knownLanguage } from './highlight.js'
@@ -100,7 +100,7 @@ function buildMarkdown() {
     return self.renderToken(tokens, idx, options)
   }
 
-  // Les tableaux markdown-it n'ont pas de wrapper : on en ajoute un pour le scroll.
+  // markdown-it tables have no wrapper: add one for the sideways scroll.
   const tableOpen = md.renderer.rules.table_open || ((t, i, o, e, s) => s.renderToken(t, i, o))
   md.renderer.rules.table_open = (tokens, idx, options, env, self) =>
     `<div class="table-wrap">${tableOpen(tokens, idx, options, env, self)}`
@@ -114,8 +114,8 @@ function buildMarkdown() {
 const md = buildMarkdown()
 
 /**
- * Extrait les conteneurs ::: x ... ::: sous forme de placeholders avant
- * le passage markdown, pour que leur contenu reste du markdown normal.
+ * Extract `::: x ... :::` containers into placeholders before the markdown
+ * pass, so their content stays ordinary markdown.
  */
 function extractContainers(source) {
   const blocks = []
@@ -218,7 +218,7 @@ async function getMermaid() {
 
 let diagramSeq = 0
 
-/** Action Svelte : hydrate les placeholders diagrammes d'un conteneur. */
+/** Svelte action: hydrate a container's diagram placeholders. */
 export function diagrams(node, params = {}) {
   if (params?.hydrate === false) return
   let cancelled = false

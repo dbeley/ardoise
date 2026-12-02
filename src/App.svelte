@@ -205,7 +205,7 @@
         applyDeckTheme(deck.meta)
         showToast('deck loaded from URL')
       } catch {
-        showToast('deck introuvable')
+        showToast('deck not found')
       }
     }
 
@@ -1188,11 +1188,11 @@
   /* ---------- command palette ---------- */
 
   let commands = $derived([
-    { id: 'next', key: 'next', label: 'next paragraph', run: nextBlock },
-    { id: 'prev', key: 'prev', label: 'previous paragraph', run: prevBlock },
+    { id: 'next', key: 'next', label: 'next block', run: nextBlock },
+    { id: 'prev', key: 'prev', label: 'previous block', run: prevBlock },
     { id: 'slide-delete', key: 'delete slide', alias: ['delslide'], label: 'delete this slide', run: deleteSlide },
     { id: 'search', key: 'search', label: 'search the deck', run: openSearch },
-    { id: 'step', key: 'step', label: 'next step (segment)', run: nextStep },
+    { id: 'step', key: 'step', label: 'next step', run: nextStep },
     { id: 'slide', key: 'slide 7', label: 'go to slide', run: (q) => goToSlide(Number(q.split(/\s+/)[1]) - 1) },
     { id: 'edit', key: 'edit', label: 'type here (insert mode)', run: () => setMode('insert') },
     { id: 'new', key: 'new', label: 'blank deck', run: newDeck },

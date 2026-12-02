@@ -2,7 +2,7 @@
  * registers.js - the yank ring and where a paste lands.
  *
  * A register entry is `{ text, linewise }`: a word or a character is pasted
- * inline, a whole block (`dd`, `yy`) is pasted as its own paragraph. The ring
+ * inline, a linewise entry (`dd`, `yy`) is pasted as its own paragraph. The ring
  * keeps the last nine entries; `p` uses the most recent, `"3p` the third.
  */
 import { clamp } from './motions.js'
@@ -36,8 +36,8 @@ export function charwisePaste(text, pos, entry, { before = false, count = 1 } = 
 }
 
 /**
- * Block paste: `block` is the current paragraph as `{ start, end }` offsets.
- * The pasted text becomes its own block, blank lines included.
+ * Whole-line paste: `block` is the block under the cursor as `{ start, end }`
+ * offsets. The pasted text becomes its own paragraph, blank lines included.
  */
 export function linewisePaste(entry, block, { before = false, count = 1 } = {}) {
   const content = registerCopies(entry, count)

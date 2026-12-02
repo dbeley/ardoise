@@ -275,7 +275,7 @@ export function buildDecorations(text, selections = []) {
         }
         if (!isActive) {
           if (className === 'cm-link') {
-            // [texte](url) : on garde le texte, on retire les crochets et l'URL.
+            // [text](url): keep the text, drop the brackets and the URL.
             const closeBracket = line.indexOf('](', from)
             replaces.push({ from: start + from, to: start + from + 1 })
             replaces.push({ from: start + closeBracket, to: start + to })

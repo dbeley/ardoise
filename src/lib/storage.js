@@ -1,5 +1,5 @@
 /**
- * storage.js - persistance locale (aucun serveur).
+ * storage.js - local persistence (no server).
  * Everything is best-effort: a private-mode browser must never prevent the app
  * from starting.
  */

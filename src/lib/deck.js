@@ -3,7 +3,7 @@
  *
  * Format:
  *   ---
- *   title: Mon sujet
+ *   title: My talk
  *   author: David
  *   theme: ardoise
  *   ---
@@ -73,10 +73,7 @@ export function splitSlides(body) {
   return slides.map((s) => s.replace(/^\n+/, '').replace(/\s+$/, ''))
 }
 
-/**
- * Extrait les directives (commentaires HTML) d'une slide brute.
- * Returns the normalised slide: { raw, body, note, layout, segments[] }
- */
+/** The kind of a block, from its first line. */
 export function blockKind(text) {
   const first = text.trimStart()
   if (/^#{1,6}\s/.test(first)) return 'heading'
@@ -93,8 +90,10 @@ export function blockKind(text) {
  * Split a slide into blocks (paragraphs, headings, lists, fences, boxes),
  * keeping their exact line range in the slide's markdown.
  *
- * That range is what lets a block be edited without rewriting the file: lines
- * are replaced, so comments (notes, pauses) stay untouched.
+ * The range drives navigation (`}`/`{`), pacing (the `segIndex` of a
+ * `<!-- pause -->`) and line deletes. The editor itself replaces the slide's
+ * raw text, so comments (notes, pauses) survive because they stay in that
+ * buffer.
  */
 export function scanBlocks(raw) {
   const lines = String(raw ?? '').split('\n')
@@ -343,7 +342,7 @@ export function parseDeck(source) {
   })
   return {
     meta: {
-      title: meta.title || 'Sans titre',
+      title: meta.title || 'Untitled',
       author: meta.author || '',
       subtitle: meta.subtitle || '',
       event: meta.event || '',
@@ -515,7 +514,7 @@ export function serialize(deck) {
   const meta = deck.meta
   const head = [
     '---',
-    `title: ${meta.title || 'Sans titre'}`,
+    `title: ${meta.title || 'Untitled'}`,
     meta.author ? `author: ${meta.author}` : null,
     meta.theme ? `theme: ${meta.theme}` : null,
     '---',

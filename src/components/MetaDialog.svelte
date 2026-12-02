@@ -13,7 +13,7 @@
 
   $effect(() => {
     if (!open) return
-    title = meta.title === 'Sans titre' ? '' : (meta.title ?? '')
+    title = meta.title === 'Untitled' ? '' : (meta.title ?? '')
     author = meta.author ?? ''
     theme = meta.theme ?? ''
     queueMicrotask(() => input?.focus())
@@ -56,7 +56,7 @@
           type="text"
           spellcheck="false"
           autocomplete="off"
-          placeholder="Sans titre"
+          placeholder="Untitled"
         />
 
         <label class="dialog-label" for="meta-author">author</label>

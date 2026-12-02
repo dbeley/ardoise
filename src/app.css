@@ -1,7 +1,8 @@
 /* ============================================================
-   ardoise - feuille globale
-   Un seul fichier : le HTML des slides vient de markdown-it,
-   so styles cannot be scoped per component.
+   ardoise - global stylesheet
+   One file: slide HTML comes from markdown-it, from CodeMirror
+   widgets and from Mermaid, so styles cannot be scoped per
+   component.
    ============================================================ */
 
 :root {
@@ -1286,7 +1287,7 @@ body.is-raw .cm-selectionLayer {
   display: none !important;
 }
 
-/* --- typographie des lignes --- */
+/* --- line typography --- */
 
 .cm-line {
   font-size: calc(clamp(1rem, 1.28vw, 1.3rem) * var(--type-scale));

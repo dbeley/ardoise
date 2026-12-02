@@ -25,7 +25,7 @@
   let live = $derived(lastSeen > 0 && now - lastSeen < 4000)
 
   let time = $derived(
-    new Date(now).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   )
 </script>
 
@@ -70,7 +70,7 @@
 
       <div class="presenter-card">
         <h3>next</h3>
-        <p class="presenter-title is-dim">{payload?.next || 'fin du deck'}</p>
+        <p class="presenter-title is-dim">{payload?.next || 'end of deck'}</p>
       </div>
     </aside>
   </main>
